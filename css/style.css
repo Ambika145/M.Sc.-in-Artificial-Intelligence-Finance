@@ -7591,3 +7591,127 @@ body .mio_iframe_id iframe {
   min-height: 0 !important;
   max-height: none !important;
 }
+
+/* ---------- Recognitions: slider of identical square cards ----------
+   5 per screen on desktop, 3 on tablet, 2 on large phones, 1 on phones.
+   !important is needed to beat the older forced card rules above. */
+.recognition-section {
+  --rec-per-view: 5;
+  min-height: 0 !important;
+}
+.recognition-section .recognition-grid {
+  gap: 12px !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  /* room for the hover scale inside the scroll area */
+  padding: 10px 6px 16px !important;
+  scroll-padding-inline: 6px;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.recognition-section .recognition-grid::-webkit-scrollbar { display: none; }
+.recognition-section .recognition-grid .rec-card {
+  --rec-w: calc((100% - (var(--rec-per-view) - 1) * 12px) / var(--rec-per-view));
+  flex: 0 0 var(--rec-w) !important;
+  width: var(--rec-w) !important;
+  min-width: var(--rec-w) !important;
+  max-width: none !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1;
+  padding: 14px !important;
+  scroll-snap-align: start;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.recognition-section .recognition-grid .rec-card img {
+  width: 100% !important;
+  height: 100% !important;
+}
+/* official artwork already has its own background: fill the card */
+.recognition-section .recognition-grid .rec-card--tile { padding: 0 !important; background: #fff !important; }
+.recognition-section .recognition-grid .rec-card--tile img { mix-blend-mode: normal !important; }
+.recognition-section .recognition-dots {
+  display: flex !important;
+  width: fit-content;
+  max-width: 100%;
+  gap: 8px;
+  margin: 8px auto 0 !important;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+}
+.recognition-section .recognition-dot {
+  flex: 0 0 auto;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.recognition-section .recognition-dots[hidden] { display: none !important; }
+@media screen and (max-width: 991px) { .recognition-section { --rec-per-view: 3; } }
+@media screen and (max-width: 991px) {
+  .recognition-section .recognition-grid { padding-left: 0 !important; padding-right: 0 !important; scroll-padding-inline: 0; }
+}
+@media screen and (max-width: 767px) { .recognition-section { --rec-per-view: 2; } }
+@media screen and (max-width: 575px) {
+  .recognition-section { --rec-per-view: 1; }
+  .recognition-section .recognition-grid { max-width: 320px !important; margin: 0 auto !important; }
+  .recognition-section .recognition-dots { gap: 4px !important; padding: 7px 10px; }
+  .recognition-section .recognition-dot { width: 6px !important; height: 6px !important; }
+  .recognition-section .recognition-dot.active { width: 16px !important; }
+}
+@media (hover: hover) {
+  .recognition-section .recognition-grid .rec-card:hover {
+    transform: scale(1.03);
+    z-index: 3 !important;
+    border-color: #ffd98a !important;
+    box-shadow: 0 10px 20px rgba(26, 35, 126, 0.36) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recognition-section .recognition-grid .rec-card { transition: none; }
+  .recognition-section .recognition-grid .rec-card:hover { transform: none; }
+}
+
+/* ---------- Need to know more: stacked order ----------
+   heading > image > description > button */
+@media screen and (max-width: 991px) {
+  .know-more-section .know-more-inner { gap: 0 !important; }
+  .know-more-section .know-more-content { display: contents; }
+  .know-more-section .know-more-title { order: 1; margin: 0 0 18px; }
+  .know-more-section .know-more-media { order: 2; margin: 0 0 22px; }
+  .know-more-section .know-more-lead { order: 3; margin: 0 0 10px; }
+  .know-more-section .know-more-text { order: 4; margin: 0 0 24px; }
+  .know-more-section .know-more-cta { order: 5; justify-self: center; }
+}
+
+/* ---------- About the programme: stacked order ----------
+   heading > image > description > button (button is mobile/tablet only) */
+.programme-overview-section .programme-overview-cta { display: none; }
+@media screen and (max-width: 991px) {
+  .programme-overview-section .programme-overview-inner {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0 !important;
+  }
+  .programme-overview-section .programme-overview-inner > .programme-overview-content { display: contents !important; }
+  .programme-overview-section .programme-overview-heading { order: 1 !important; margin: 0 0 20px !important; }
+  .programme-overview-section .programme-overview-inner > .programme-visual { order: 2 !important; margin: 0 auto 24px !important; }
+  .programme-overview-section .programme-overview-text { order: 3 !important; margin: 0 0 16px !important; }
+  .programme-overview-section .programme-overview-cta { order: 4; display: block; align-self: center; margin: 8px 0 0; }
+}
+
+/* ---------- Hero on mobile/tablet: form sits flush under the image ---------- */
+@media screen and (max-width: 991px) {
+  .hero-section .hero-main { row-gap: 0 !important; }
+  .hero-section .hero-center { margin-top: 14px !important; margin-bottom: 0 !important; padding-bottom: 0 !important; }
+  .hero-section .hero-student-img { display: block !important; margin-bottom: 0 !important; }
+  .hero-section .hero-right { margin-top: 0 !important; padding-top: 0 !important; }
+}
+
+/* ---------- Phones: one full highlight card per slide, no partial next card ---------- */
+@media screen and (max-width: 575px) {
+  .highlights-section .highlights-slider-viewport { padding-left: 0; padding-right: 0; }
+  .highlights-section .highlight-card { flex-basis: 100%; }
+}

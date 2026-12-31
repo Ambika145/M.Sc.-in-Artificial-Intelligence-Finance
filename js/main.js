@@ -142,52 +142,65 @@
     if (!grid || !dotsContainer) return;
 
     var cards = Array.prototype.slice.call(grid.querySelectorAll('.rec-card'));
+    if (!cards.length) return;
+    var perView = 0;
+    var pageCount = 1;
     var scrollTimer = null;
 
+    function getStep() {
+      return cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : grid.clientWidth;
+    }
+
+    function getPerView() {
+      return Math.max(1, Math.round(grid.clientWidth / getStep()));
+    }
+
+    function getPage() {
+      if (grid.scrollLeft >= grid.scrollWidth - grid.clientWidth - 2) return pageCount - 1;
+      return Math.min(pageCount - 1, Math.round(grid.scrollLeft / (getStep() * perView)));
+    }
+
     function updateDots(index) {
-      var dots = dotsContainer.querySelectorAll('.recognition-dot');
-      Array.prototype.forEach.call(dots, function (dot, i) {
+      Array.prototype.forEach.call(dotsContainer.children, function (dot, i) {
         var active = i === index;
         dot.classList.toggle('active', active);
         dot.setAttribute('aria-selected', active ? 'true' : 'false');
       });
     }
 
-    function scrollToCard(index) {
-      var card = cards[index];
-      if (!card) return;
-      grid.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
-      updateDots(index);
+    function buildDots() {
+      var next = getPerView();
+      if (next === perView) return;
+      perView = next;
+      pageCount = Math.ceil(cards.length / perView);
+      dotsContainer.innerHTML = '';
+      dotsContainer.hidden = pageCount < 2;
+      for (var i = 0; i < pageCount; i++) {
+        (function (idx) {
+          var dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'recognition-dot';
+          dot.setAttribute('role', 'tab');
+          dot.setAttribute('aria-label', 'Recognitions slide ' + (idx + 1));
+          dot.addEventListener('click', function () {
+            grid.scrollTo({ left: idx * perView * getStep(), behavior: 'smooth' });
+            updateDots(idx);
+          });
+          dotsContainer.appendChild(dot);
+        })(i);
+      }
+      updateDots(getPage());
     }
-
-    function getNearestIndex() {
-      var left = grid.scrollLeft;
-      var nearest = 0;
-      var minDist = Infinity;
-      cards.forEach(function (card, i) {
-        var dist = Math.abs(card.offsetLeft - left);
-        if (dist < minDist) {
-          minDist = dist;
-          nearest = i;
-        }
-      });
-      return nearest;
-    }
-
-    dotsContainer.innerHTML = '';
-    cards.forEach(function (_, i) {
-      var dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'recognition-dot' + (i === 0 ? ' active' : '');
-      dot.setAttribute('aria-label', 'Go to recognition ' + (i + 1));
-      dot.addEventListener('click', function () { scrollToCard(i); });
-      dotsContainer.appendChild(dot);
-    });
 
     grid.addEventListener('scroll', function () {
       clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(function () { updateDots(getNearestIndex()); }, 60);
+      scrollTimer = setTimeout(function () { updateDots(getPage()); }, 60);
     }, { passive: true });
+    window.addEventListener('resize', function () {
+      buildDots();
+      updateDots(getPage());
+    });
+    buildDots();
   }
 
   function initTuitionTabs() {
